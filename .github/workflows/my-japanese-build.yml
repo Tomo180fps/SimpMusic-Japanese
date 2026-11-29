@@ -1,4 +1,4 @@
-name: Build My Signed Release APK
+name: Build My Signed Japanese Release APK
 
 on:
   workflow_dispatch:
