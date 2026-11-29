@@ -45,9 +45,9 @@ print_usage() {
   echo "  -h, --help         Show this help message"
   echo ""
   echo "Environment variables:"
-  echo "  KEYSTORE_PASSWORD  Password for the keystore"
-  echo "  KEY_PASSWORD       Password for the key (required, no default)"
-  echo "  KEY_ALIAS          Alias for the key (required, no default)"
+  echo "  KEYSTORE_PASSWORD  123456"
+  echo "  KEY_PASSWORD       123456 (required, no default)"
+  echo "  KEY_ALIAS          mykey (required, no default)"
   exit 0
 }
 
