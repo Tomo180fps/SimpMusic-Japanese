@@ -1135,7 +1135,7 @@
     <string name="browser_login_refresh">ブラウザのプロファイルを更新</string>
     <string name="soundcloud_play_count_info">%1$s - 曲情報</string>
     <string name="replay_mix">リプレイ ミックス</string>
-    <string name="replay_mix_subtitle">最近プレイされた最近・毎日更新された</string>
+    <string name="replay_mix_subtitle">最近よく聴いている曲 · 毎日更新</string>
     <string name="app_icon_title">アプリアイコン</string>
     <string name="app_icon_liquid_glass">Liquid Glass</string>
     <string name="app_icon_old_school">クラシック</string>
