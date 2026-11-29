@@ -1,0 +1,38 @@
+name: Build My Japanese Debug APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download latest Japanese translation from Crowdin
+        run: |
+          mkdir -p composeApp/src/commonMain/composeResources/values-ja
+          curl -L "https://crowdin.com" -o ja.zip
+          unzip -o ja.zip -d crowdin_temp
+          find crowdin_temp -name "strings.xml" -exec cp {} composeApp/src/commonMain/composeResources/values-ja/strings.xml \;
+          rm -rf ja.zip crowdin_temp
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SimpMusic-Japanese-Debug-APK
+          path: "**/build/outputs/apk/debug/*.apk"
