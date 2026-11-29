@@ -25,8 +25,13 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Prepare APK for Upload
+        run: |
+          DEBUG_APK=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
+          cp "$DEBUG_APK" SimpMusic-Dev-Debug.apk
+
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: SimpMusic-Japanese-Debug-APK
-          path: "**/build/outputs/apk/debug/*.apk"
+          name: SimpMusic-Dev-Debug-APK
+          path: SimpMusic-Dev-Debug.apk
