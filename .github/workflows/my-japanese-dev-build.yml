@@ -25,14 +25,19 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug
 
-      - name: Re-sign Debug APK with Fixed Keystore
+      - name: Align and Re-sign Debug APK
         env:
           KEYSTORE_BASE64: ${{ secrets.MY_KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > my-key.jks
-          APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
-          RAW_APK=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
-          $APKSIGNER sign --ks my-key.jks --ks-pass pass:123456 --ks-key-alias mykey --key-pass pass:123456 --out SimpMusic-Dev-Debug.apk "$RAW_APK"
+          BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          RAW_APK=$(find . -path "*/build/outputs/apk/debug/*universal*.apk" | head -n 1)
+          if [ -z "$RAW_APK" ]; then
+            RAW_APK=$(find . -path "*/build/outputs/apk/debug/*.apk" -exec ls -S {} + | head -n 1)
+          fi
+          echo "Selected APK: $RAW_APK"
+          $BUILD_TOOLS/zipalign -p -f -v 4 "$RAW_APK" aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks my-key.jks --ks-pass pass:123456 --ks-key-alias mykey --key-pass pass:123456 --out SimpMusic-Dev-Debug.apk aligned.apk
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
