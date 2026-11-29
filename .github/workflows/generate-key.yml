@@ -1,0 +1,16 @@
+name: Generate My Signing Key
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Keystore and Print Base64
+        run: |
+          keytool -genkeypair -v -keystore my-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias mykey -storepass 123456 -keypass 123456 -dname "CN=SimpMusicJP, OU=User, O=Personal, L=Tokyo, ST=Tokyo, C=JP"
+          echo "=== ここから下の長い文字列をコピーしてください ==="
+          base64 -w 0 my-key.jks
+          echo ""
+          echo "=== ここまで ==="
