@@ -13,28 +13,29 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Create temporary crowdin.yml
+        run: |
+          cat << 'EOF' > crowdin.yml
+          "project_id": "613973"
+          "api_token_env": "CROWDIN_TOKEN"
+          "preserve_hierarchy": true
+          files:
+            - source: /composeApp/src/commonMain/composeResources/values/strings.xml
+              translation: /composeApp/src/commonMain/composeResources/values-%two_letters_code%/strings.xml
+          EOF
+
       - name: Download Japanese translation from Crowdin
+        uses: crowdin/github-action@v2
         env:
           CROWDIN_TOKEN: ${{ secrets.CROWDIN_TOKEN }}
-          PROJECT_ID: '613973'
-        run: |
-          BUILD_RES=$(curl -s -X POST -H "Authorization: Bearer $CROWDIN_TOKEN" -H "Content-Type: application/json" -d '{"targetLanguageId":"ja"}' "https://crowdin.com")
-          BUILD_ID=$(echo "$BUILD_RES" | python3 -c "import sys, json; print(json.load(sys.stdin)['data']['id'])")
-          for i in {1..15}; do
-            sleep 2
-            STATUS_RES=$(curl -s -H "Authorization: Bearer $CROWDIN_TOKEN" "https://crowdin.com/$BUILD_ID")
-            STATUS=$(echo "$STATUS_RES" | python3 -c "import sys, json; print(json.load(sys.stdin)['data']['status'])")
-            if [ "$STATUS" = "finished" ]; then
-              DL_RES=$(curl -s -H "Authorization: Bearer $CROWDIN_TOKEN" "https://crowdin.com/$BUILD_ID/download")
-              DOWNLOAD_URL=$(echo "$DL_RES" | python3 -c "import sys, json; print(json.load(sys.stdin)['data']['url'])")
-              break
-            fi
-          done
-          curl -sL "$DOWNLOAD_URL" -o ja_crowdin.zip
-          unzip -o ja_crowdin.zip -d crowdin_temp
-          mkdir -p composeApp/src/commonMain/composeResources/values-ja
-          find crowdin_temp -name "strings.xml" -exec cp {} composeApp/src/commonMain/composeResources/values-ja/strings.xml \;
-          rm -rf ja_crowdin.zip crowdin_temp
+        with:
+          upload_sources: false
+          upload_translations: false
+          download_translations: true
+          download_language: ja
+
+      - name: Remove temporary crowdin.yml
+        run: rm -f crowdin.yml
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
