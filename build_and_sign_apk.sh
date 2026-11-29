@@ -11,9 +11,9 @@ MODULE="androidApp"
 NAME_SUFFIX=""
 KEYSTORE_PATH="./simpmusic.jks"
 # Read passwords from environment variables or use default (for backward compatibility)
-KEYSTORE_PASSWORD="${KEYSTORE_PASSWORD}"
-KEY_ALIAS="${KEY_ALIAS}"
-KEY_PASSWORD="${KEY_PASSWORD}"
+KEYSTORE_PASSWORD="${KEYSTORE_PASSWORD}"123456
+KEY_ALIAS="${KEY_ALIAS}"mykey
+KEY_PASSWORD="${KEY_PASSWORD}"123456
 
 # Check if KEY_PASSWORD is set
 if [ -z "$KEY_PASSWORD" ]; then
