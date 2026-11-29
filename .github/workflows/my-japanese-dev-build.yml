@@ -25,10 +25,14 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug
 
-      - name: Prepare APK for Upload
+      - name: Re-sign Debug APK with Fixed Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MY_KEYSTORE_BASE64 }}
         run: |
-          DEBUG_APK=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
-          cp "$DEBUG_APK" SimpMusic-Dev-Debug.apk
+          echo "$KEYSTORE_BASE64" | base64 -d > my-key.jks
+          APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
+          RAW_APK=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
+          $APKSIGNER sign --ks my-key.jks --ks-pass pass:123456 --ks-key-alias mykey --key-pass pass:123456 --out SimpMusic-Dev-Debug.apk "$RAW_APK"
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
