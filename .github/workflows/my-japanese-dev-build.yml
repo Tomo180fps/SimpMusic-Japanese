@@ -15,10 +15,10 @@ jobs:
 
       - name: Set App ID and Name for Side-by-Side Install
         run: |
-          # 1. applicationId を確実に com.maxrave.simpmusic.debug に書き換え
+          # 1. applicationId を com.maxrave.simpmusic.debug に書き換え
           find . -name "build.gradle.kts" -exec sed -i -E 's/applicationId\s*=\s*"com\.maxrave\.simpmusic"/applicationId = "com.maxrave.simpmusic.debug"/g' {} +
 
-          # 2. 共存時のインストール拒否を防ぐため、FileProviderなどの競合識別子を書き換え
+          # 2. 共存時の競合ブロックを防ぐため、内部のFileProvider識別子を書き換え
           find . -name "AndroidManifest.xml" -exec sed -i -E 's/com\.maxrave\.simpmusic\.fileprovider/com.maxrave.simpmusic.debug.fileprovider/g' {} +
           find . -name "AndroidManifest.xml" -exec sed -i -E 's/com\.maxrave\.simpmusic\.provider/com.maxrave.simpmusic.debug.provider/g' {} +
 
@@ -50,12 +50,12 @@ jobs:
           fi
           echo "Selected APK: $RAW_APK"
           $BUILD_TOOLS/zipalign -p -f -v 4 "$RAW_APK" aligned.apk
-          $BUILD_TOOLS/apksigner sign --ks my-key.jks --ks-pass pass:123456 --ks-key-alias mykey --key-pass pass:123456 --out SimpMusic-Dev-Fast.apk aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks my-key.jks --ks-pass pass:123456 --ks-key-alias mykey --key-pass pass:123456 --out SimpMusic-Dev.apk aligned.apk
 
-      - name: Publish Fast Dev APK to Releases
+      - name: Publish Dev APK to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-debug
-          name: Latest Fast Dev Build (SimpMusic Dev)
+          name: SimpMusic Dev
           prerelease: true
-          files: SimpMusic-Dev-Fast.apk
+          files: SimpMusic-Dev.apk
