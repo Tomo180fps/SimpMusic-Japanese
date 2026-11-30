@@ -15,8 +15,16 @@ jobs:
 
       - name: Set App ID and Name for Side-by-Side Install
         run: |
-          find . -name "build.gradle.kts" -exec sed -i 's/applicationId = "com.maxrave.simpmusic"/applicationId = "com.maxrave.simpmusic.debug"/g' {} +
-          find . -path "*/values*/strings.xml" -exec sed -i 's/<string name="app_name">SimpMusic<\/string>/<string name="app_name">SimpMusic Dev<\/string>/g' {} +
+          # 1. applicationId を確実に com.maxrave.simpmusic.debug に書き換え
+          find . -name "build.gradle.kts" -exec sed -i -E 's/applicationId\s*=\s*"com\.maxrave\.simpmusic"/applicationId = "com.maxrave.simpmusic.debug"/g' {} +
+
+          # 2. 共存時のインストール拒否を防ぐため、FileProviderなどの競合識別子を書き換え
+          find . -name "AndroidManifest.xml" -exec sed -i -E 's/com\.maxrave\.simpmusic\.fileprovider/com.maxrave.simpmusic.debug.fileprovider/g' {} +
+          find . -name "AndroidManifest.xml" -exec sed -i -E 's/com\.maxrave\.simpmusic\.provider/com.maxrave.simpmusic.debug.provider/g' {} +
+
+          # 3. アプリ名を strings.xml および AndroidManifest.xml の直書きから「SimpMusic Dev」に徹底置換
+          find . -name "strings.xml" -exec sed -i -E 's/<string name="app_name">[^<]*<\/string>/<string name="app_name">SimpMusic Dev<\/string>/g' {} +
+          find . -name "AndroidManifest.xml" -exec sed -i -E 's/android:label="SimpMusic"/android:label="SimpMusic Dev"/g' {} +
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
