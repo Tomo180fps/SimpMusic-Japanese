@@ -620,8 +620,8 @@
     <string name="daily">毎日</string>
     <string name="weekly">毎週</string>
     <string name="monthly">毎月</string>
-    <string name="keep_backups">バックアップをキープ</string>
-    <string name="keep_backups_format">最新の%1$s個のバックアップをキープする</string>
+    <string name="keep_backups">バックアップを残す</string>
+    <string name="keep_backups_format">最新の%1$s個のバックアップを残す</string>
     <string name="last_backup">最後のバックアップ</string>
     <string name="never">なし</string>
     <string name="auto_backup_success">自動バックアップが正常に完了しました</string>
