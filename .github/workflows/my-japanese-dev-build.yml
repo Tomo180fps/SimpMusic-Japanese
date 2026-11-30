@@ -22,9 +22,17 @@ jobs:
           find . -name "AndroidManifest.xml" -exec sed -i -E 's/com\.maxrave\.simpmusic\.fileprovider/com.maxrave.simpmusic.dev.fileprovider/g' {} +
           find . -name "AndroidManifest.xml" -exec sed -i -E 's/com\.maxrave\.simpmusic\.provider/com.maxrave.simpmusic.dev.provider/g' {} +
 
-          # 3. アプリ名を確実に「SimpMusic dev」に変更
-          find . -name "strings.xml" -exec sed -i -E 's/<string name="app_name">[^<]*<\/string>/<string name="app_name">SimpMusic dev<\/string>/g' {} +
-          find . -name "AndroidManifest.xml" -exec sed -i -E 's/android:label="SimpMusic"/android:label="SimpMusic dev"/g' {} +
+          # 3. デバッグ専用リソース（app_name.xml等）があればRelease用フォルダにも強制コピー
+          if [ -d "androidApp/src/debug/res" ]; then
+            cp -r androidApp/src/debug/res/* androidApp/src/main/res/ 2>/dev/null || true
+          fi
+
+          # 4. 全言語・全フォルダの app_name（app_name.xml, strings.xml, values-ja等）を置換
+          find . -path "*/res/values*/*.xml" -exec sed -i -E 's/<string name="app_name">[^<]*<\/string>/<string name="app_name">SimpMusic dev<\/string>/g' {} +
+          find . -path "*/composeResources/values*/*.xml" -exec sed -i -E 's/<string name="app_name">[^<]*<\/string>/<string name="app_name">SimpMusic dev<\/string>/g' {} +
+
+          # 5. AndroidManifest.xml のラベルを直接「SimpMusic dev」に強制書き換え（100%確実に反映させる）
+          find . -name "AndroidManifest.xml" -exec sed -i -E 's/android:label="[^"]*"/android:label="SimpMusic dev"/g' {} +
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -45,7 +53,6 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > my-key.jks
           BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
           
-          # universal APK または最優先の APK を取得
           RAW_APK=$(find . -path "*/build/outputs/apk/release/*universal*.apk" | head -n 1)
           if [ -z "$RAW_APK" ]; then
             RAW_APK=$(find . -path "*/build/outputs/apk/release/*.apk" -exec ls -S {} + | head -n 1)
