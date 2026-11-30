@@ -1,4 +1,4 @@
-name: Build Fast Side-by-Side APK (SimpMusic Dev)
+name: Build My Japanese Debug APK
 
 on:
   workflow_dispatch:
