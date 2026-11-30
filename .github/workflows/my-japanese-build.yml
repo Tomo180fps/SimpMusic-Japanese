@@ -35,12 +35,12 @@ jobs:
           if [ -z "$RAW_APK" ]; then
             RAW_APK=$(find . -path "*/build/outputs/apk/release/*.apk" -exec ls -S {} + | head -n 1)
           fi
-          echo "Selected APK: $RAW_APK"
           $BUILD_TOOLS/zipalign -p -f -v 4 "$RAW_APK" aligned.apk
           $BUILD_TOOLS/apksigner sign --ks my-key.jks --ks-pass pass:123456 --ks-key-alias mykey --key-pass pass:123456 --out SimpMusic-Signed-Release.apk aligned.apk
 
-      - name: Upload Signed APK
-        uses: actions/upload-artifact@v4
+      - name: Publish Release APK to Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: SimpMusic-Signed-Release-APK
-          path: SimpMusic-Signed-Release.apk
+          tag_name: latest-release
+          name: Latest Signed Release (SimpMusic)
+          files: SimpMusic-Signed-Release.apk
