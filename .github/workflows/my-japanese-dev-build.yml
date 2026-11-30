@@ -13,9 +13,16 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Set App Name to SimpMusic dev
+      - name: Configure Dev App ID, Name and Providers
         run: |
-          # アプリの表示名を「SimpMusic dev」に確実に変更
+          # 1. 内部IDを com.maxrave.simpmusic.dev に変更（公式版と共存可能にする）
+          find . -name "build.gradle.kts" -exec sed -i -E 's/applicationId\s*=\s*"com\.maxrave\.simpmusic"/applicationId = "com.maxrave.simpmusic.dev"/g' {} +
+
+          # 2. 共存時のインストール拒否を防ぐため、内部のFileProvider識別子を書き換え
+          find . -name "AndroidManifest.xml" -exec sed -i -E 's/com\.maxrave\.simpmusic\.fileprovider/com.maxrave.simpmusic.dev.fileprovider/g' {} +
+          find . -name "AndroidManifest.xml" -exec sed -i -E 's/com\.maxrave\.simpmusic\.provider/com.maxrave.simpmusic.dev.provider/g' {} +
+
+          # 3. アプリ名を確実に「SimpMusic dev」に変更
           find . -name "strings.xml" -exec sed -i -E 's/<string name="app_name">[^<]*<\/string>/<string name="app_name">SimpMusic dev<\/string>/g' {} +
           find . -name "AndroidManifest.xml" -exec sed -i -E 's/android:label="SimpMusic"/android:label="SimpMusic dev"/g' {} +
 
@@ -28,25 +35,23 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Debug APK
-        run: ./gradlew :androidApp:assembleDebug
+      - name: Build Optimized APK
+        run: ./gradlew :androidApp:assembleRelease
 
-      - name: Align and Sign APK
+      - name: Align and Sign Universal APK
         env:
           KEYSTORE_BASE64: ${{ secrets.MY_KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > my-key.jks
           BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
           
-          # 生成されたDebug APKを特定
-          RAW_APK=$(find androidApp/build/outputs/apk -name "*debug*.apk" | head -n 1)
+          # universal APK または最優先の APK を取得
+          RAW_APK=$(find . -path "*/build/outputs/apk/release/*universal*.apk" | head -n 1)
           if [ -z "$RAW_APK" ]; then
-            RAW_APK=$(find . -path "*/build/outputs/apk/*debug*.apk" | head -n 1)
+            RAW_APK=$(find . -path "*/build/outputs/apk/release/*.apk" -exec ls -S {} + | head -n 1)
           fi
           echo "Selected APK: $RAW_APK"
 
-          # 既存の仮署名を削除して自前キーでクリーンに署名
-          zip -d "$RAW_APK" "META-INF/*.RSA" "META-INF/*.SF" "META-INF/*.MF" 2>/dev/null || true
           $BUILD_TOOLS/zipalign -p -f -v 4 "$RAW_APK" aligned.apk
           $BUILD_TOOLS/apksigner sign --ks my-key.jks --ks-pass pass:123456 --ks-key-alias mykey --key-pass pass:123456 --out SimpMusic-Dev.apk aligned.apk
 
@@ -54,6 +59,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-debug
-          name: SimpMusic Dev
-          prerelease: true
+          name: SimpMusic dev
+          draft: false
+          prerelease: false
+          make_latest: true
           files: SimpMusic-Dev.apk
